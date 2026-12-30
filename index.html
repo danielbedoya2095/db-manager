@@ -1163,7 +1163,7 @@
         document.getElementById('bNombre').value = 'Pedido ' + hoyYMD();
         document.getElementById('bFlete').value = 0;
         document.getElementById('bFecha').value = hoyYMD();
-        currentBorradorItems = [{ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: 0, ventaUnit: 0 }];
+        currentBorradorItems = [{ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: '', ventaUnit: '' }];
       } else {
         const b = DATA.borradores[idx];
         document.getElementById('bId').value = b.id;
@@ -1177,7 +1177,19 @@
     }
 
     function agregarItemBorrador() {
-      currentBorradorItems.push({ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: 0, ventaUnit: 0 });
+      currentBorradorItems.push({ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: '', ventaUnit: '' });
+      renderBorradorItems();
+    }
+
+        function alCambiarRefBorrador(i, val) {
+      currentBorradorItems[i].referencia = val;
+      const q = norm(val);
+      if (q && DATA && DATA.ventas) {
+        const encontrado = DATA.ventas.find(v => norm(v.referencia) === q && v.marca);
+        if (encontrado && encontrado.marca) {
+          currentBorradorItems[i].marca = encontrado.marca;
+        }
+      }
       renderBorradorItems();
     }
 
@@ -1190,28 +1202,32 @@
         const cF = (Number(it.costoUnit) || 0) + fleteU;
         const vU = Number(it.ventaUnit) || 0;
         const pct = vU > 0 ? (((vU - cF) / vU) * 100).toFixed(1) : '0.0';
+        const valCosto = (it.costoUnit && Number(it.costoUnit) !== 0) ? it.costoUnit : '';
+        const valVenta = (it.ventaUnit && Number(it.ventaUnit) !== 0) ? it.ventaUnit : '';
         return `
         <div class="border rounded-3 p-2 mb-2 bg-light">
           <div class="row g-1">
-            <div class="col-5"><input list="dlProductos" class="form-control form-control-sm" placeholder="Referencia" value="${it.referencia}" onchange="currentBorradorItems[${i}].referencia=this.value"></div>
-            <div class="col-4"><input list="dlClientes" class="form-control form-control-sm" placeholder="Cliente o STOCK" value="${it.cliente}" onchange="currentBorradorItems[${i}].cliente=this.value"></div>
+            <div class="col-5"><input list="dlProductos" class="form-control form-control-sm" placeholder="Referencia" value="${it.referencia}" onchange="alCambiarRefBorrador(${i}, this.value)"></div>
+            <div class="col-4"><input list="dlMarcas" class="form-control form-control-sm" placeholder="Marca" value="${it.marca || ''}" onchange="currentBorradorItems[${i}].marca=this.value"></div>
             <div class="col-3"><select class="form-select form-select-sm" onchange="currentBorradorItems[${i}].categoria=this.value"><option ${it.categoria==='Perfumes'?'selected':''}>Perfumes</option><option ${it.categoria==='Zapatillas'?'selected':''}>Zapatillas</option><option ${it.categoria==='Ropa'?'selected':''}>Ropa</option><option ${it.categoria==='Accesorios'?'selected':''}>Accesorios</option></select></div>
-            <div class="col-3"><input type="number" class="form-control form-control-sm" placeholder="Cant" value="${it.cantidad}" onchange="currentBorradorItems[${i}].cantidad=this.value;renderBorradorItems()"></div>
-            <div class="col-4"><input type="number" class="form-control form-control-sm" placeholder="Costo U." value="${it.costoUnit}" onchange="currentBorradorItems[${i}].costoUnit=this.value;renderBorradorItems()"></div>
-            <div class="col-4"><input type="number" class="form-control form-control-sm" placeholder="Venta U." value="${it.ventaUnit}" onchange="currentBorradorItems[${i}].ventaUnit=this.value;renderBorradorItems()"></div>
-            <div class="col-1"><button class="btn btn-sm btn-link text-danger p-0" onclick="currentBorradorItems.splice(${i},1);renderBorradorItems()"><i class="bi bi-trash"></i></button></div>
+            <div class="col-4"><input list="dlClientes" class="form-control form-control-sm" placeholder="Cliente o STOCK" value="${it.cliente}" onchange="currentBorradorItems[${i}].cliente=this.value"></div>
+            <div class="col-2"><input type="number" class="form-control form-control-sm" placeholder="Cant" value="${it.cantidad}" onchange="currentBorradorItems[${i}].cantidad=this.value;renderBorradorItems()"></div>
+            <div class="col-3"><input type="number" class="form-control form-control-sm" placeholder="Costo U." value="${valCosto}" onfocus="this.select()" onchange="currentBorradorItems[${i}].costoUnit=this.value;renderBorradorItems()"></div>
+            <div class="col-2"><input type="number" class="form-control form-control-sm" placeholder="Venta U." value="${valVenta}" onfocus="this.select()" onchange="currentBorradorItems[${i}].ventaUnit=this.value;renderBorradorItems()"></div>
+            <div class="col-1 d-flex align-items-center"><button class="btn btn-sm btn-link text-danger p-0" onclick="currentBorradorItems.splice(${i},1);renderBorradorItems()"><i class="bi bi-trash"></i></button></div>
           </div>
           <div class="small text-muted mt-1">Costo c/flete: <b>${money(cF)}</b> · Utilidad: <b>${pct}%</b></div>
         </div>`;
       }).join('');
     }
 
+
     function verVistaProveedor() {
       document.getElementById('provBody').innerHTML = currentBorradorItems.map(it => `
         <tr>
           <td class="text-center fw-bold">${it.cantidad}</td>
           <td>${it.referencia || '-'}</td>
-          <td class="text-muted">${it.marca || it.categoria || '-'}</td>
+          <td class="text-muted">${it.marca || '-'}</td>
         </tr>
       `).join('') || '<tr><td colspan="3" class="text-center text-muted py-3">Sin productos</td></tr>';
       new bootstrap.Modal('#modalProveedor').show();
