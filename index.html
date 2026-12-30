@@ -1157,7 +1157,7 @@
     }
 
     // BORRADORES
-    function abrirBorrador(idx) {
+        function abrirBorrador(idx) {
       if (idx === null) {
         document.getElementById('bId').value = '';
         document.getElementById('bNombre').value = 'Pedido ' + hoyYMD();
@@ -1172,14 +1172,15 @@
         document.getElementById('bFecha').value = b.fecha || hoyYMD();
         currentBorradorItems = JSON.parse(JSON.stringify(b.items));
       }
-      ();
+      renderBorradorItems();
       new bootstrap.Modal('#modalBorrador').show();
     }
 
     function agregarItemBorrador() {
       currentBorradorItems.push({ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: '', ventaUnit: '' });
-      ();
+      renderBorradorItems();
     }
+
 
         function alCambiarRefBorrador(i, val) {
       currentBorradorItems[i].referencia = val;
