@@ -1007,17 +1007,39 @@
             </div>
           </div>
           <div id="hdet-${v.rowNum}" class="border-top mt-2 pt-2 d-none" style="font-size:0.74rem;">
+            ${!isGasto ? `
+            <div class="row g-1 text-center mb-2">
+              <div class="col-4">
+                <div class="p-1 bg-light rounded-2">
+                  <div class="kpi-label" style="font-size:0.58rem;">Costo</div>
+                  <div class="fw-bold">${money(v.costo)}</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-1 rounded-2" style="background:var(--success-soft);">
+                  <div class="kpi-label" style="font-size:0.58rem; color:var(--success);">Abonos</div>
+                  <div class="fw-bold" style="color:var(--success);">${money(v.abonos)}</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-1 rounded-2" style="background:${v.saldo > 0 ? 'var(--danger-soft)' : '#f1f5f9'};">
+                  <div class="kpi-label" style="font-size:0.58rem; color:${v.saldo > 0 ? 'var(--danger)' : 'var(--muted)'};">Saldo</div>
+                  <div class="fw-bold" style="color:${v.saldo > 0 ? 'var(--danger)' : 'var(--ink)'};">${money(v.saldo)}</div>
+                </div>
+              </div>
+            </div>` : ''}
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
               <span><b>Marca:</b> ${v.marca || '-'}</span>
               <span><b>Cat:</b> ${v.categoria || '-'}</span>
               ${!isGasto ? `<span><b>Rentab.:</b> ${v.pctUtil || 0}%</span>` : ''}
+              ${v.pago ? `<span><b>Pago:</b> ${v.pago}</span>` : ''}
               <button class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" style="color:var(--accent);" onclick="event.stopPropagation(); abrirEditar(${v.rowNum})">Editar</button>
             </div>
+            ${v.obs ? `<div class="text-muted mt-1"><b>Obs:</b> ${v.obs}</div>` : ''}
           </div>
         </div>`;
       }).join('') || '<div class="kpi-card text-center text-muted small py-4">Sin resultados</div>';
     }
-
     function toggleHistDetalle(rowNum) {
       const el = document.getElementById('hdet-' + rowNum);
       if (el) el.classList.toggle('d-none');
