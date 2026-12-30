@@ -888,16 +888,24 @@
       document.getElementById('mUtilNeta').textContent = money(utilNeta);
     }
 
-    function actualizarSelectsCuentas() {
+        function actualizarSelectsCuentas() {
       if (!DATA || !DATA.config || !DATA.config.cuentas) return;
-      const opciones = DATA.config.cuentas.filter(c => c.activo !== false).map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('');
+      const opciones = DATA.config.cuentas
+        .filter(c => c.activo !== false)
+        .map(c => `<option value="${c.nombre}">${c.nombre}</option>`)
+        .join('');
       ['abPago', 'gPago'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opciones;
       });
       const ePago = document.getElementById('ePago');
       if (ePago) ePago.innerHTML = '<option value="">-</option>' + opciones;
+      const bCuenta1 = document.getElementById('bCuenta1');
+      if (bCuenta1) bCuenta1.innerHTML = '<option value="">Cuenta 1...</option>' + opciones;
+      const bCuenta2 = document.getElementById('bCuenta2');
+      if (bCuenta2) bCuenta2.innerHTML = '<option value="">Cuenta 2 (opcional)...</option>' + opciones;
     }
+
 
     function renderDeudores() {
       if (!DATA) return;
@@ -1215,7 +1223,7 @@
     }
 
     // BORRADORES
-        function abrirBorrador(idx) {
+            function abrirBorrador(idx) {
       if (idx === null) {
         document.getElementById('bId').value = '';
         document.getElementById('bNombre').value = 'Pedido ' + hoyYMD();
@@ -1230,9 +1238,15 @@
         document.getElementById('bFecha').value = b.fecha || hoyYMD();
         currentBorradorItems = JSON.parse(JSON.stringify(b.items));
       }
+      document.getElementById('bPagarFleteAhora').checked = false;
+      document.getElementById('bCuenta1').value = '';
+      document.getElementById('bMontoCuenta1').value = '';
+      document.getElementById('bCuenta2').value = '';
+      document.getElementById('bMontoCuenta2').value = '';
       renderBorradorItems();
       new bootstrap.Modal('#modalBorrador').show();
     }
+
 
         function agregarItemBorrador() {
       currentBorradorItems.push({ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: '', ventaUnit: '' });
@@ -1419,15 +1433,31 @@
       }).catch(onFail);
     }
 
-    function confirmarBorradorActual() {
+        function confirmarBorradorActual() {
+      const { aDescontarAhora, pagarFleteAhora, flete } = obtenerTotalesBorrador();
+      const pagos = obtenerPagosBorrador();
+      const totalPagado = pagos.reduce((acc, p) => acc + p.monto, 0);
+
+      if (pagos.length === 0) {
+        if (!confirm('No seleccionaste ninguna cuenta de pago. ¿Confirmar el pedido SIN descontar de caja?')) return;
+      } else if (Math.abs(totalPagado - aDescontarAhora) >= 1) {
+        if (!confirm(`El monto asignado (${money(totalPagado)}) no coincide con lo que se descuenta ahora (${money(aDescontarAhora)}). ¿Confirmar igual?`)) return;
+      }
+
       guardarBorradorActual(id => {
-        apiCall('confirmarBorrador', { id }).then(r => {
+        apiCall('confirmarBorrador', {
+          id,
+          pagos,
+          pagarFleteAhora,
+          fletePendiente: pagarFleteAhora ? 0 : flete
+        }).then(r => {
           alert('Pedido confirmado como ' + r.nPedido + ' (EN CAMINO)');
           bootstrap.Modal.getInstance(document.getElementById('modalBorrador')).hide();
           cargarDatos(true);
         }).catch(onFail);
       });
     }
+
 
     function borrarBorradorActual() {
       const id = document.getElementById('bId').value;
