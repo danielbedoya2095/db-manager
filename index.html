@@ -576,7 +576,7 @@
       <input type="hidden" id="bId">
       <div class="row g-2 mb-2">
         <div class="col-6"><label class="kpi-label">Nombre borrador</label><input type="text" id="bNombre" class="form-control form-control-sm"></div>
-        <div class="col-3"><label class="kpi-label">Flete total</label><input type="number" id="bFlete" class="form-control form-control-sm" value="0" oninput="()"></div>
+        <div class="col-3"><label class="kpi-label">Flete total</label><input type="number" id="bFlete" class="form-control form-control-sm" value="0" oninput="renderBorradorItems()"></div>
         <div class="col-3"><label class="kpi-label">Fecha pedido</label><input type="date" id="bFecha" class="form-control form-control-sm"></div>
       </div>
       <div class="d-flex gap-2 mb-2">
@@ -584,6 +584,62 @@
         <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="verVistaProveedor()"><i class="bi bi-eye"></i> Vista Proveedor</button>
       </div>
       <div id="bItems"></div>
+
+      <!-- RESUMEN TOTAL DEL PEDIDO -->
+      <div id="bResumenTotal" class="border rounded-3 p-2 mb-2 bg-white">
+        <div class="d-flex justify-content-between small">
+          <span class="text-muted">Subtotal productos:</span>
+          <b id="bSubProductos">$0</b>
+        </div>
+        <div class="d-flex justify-content-between small">
+          <span class="text-muted">Flete (se paga al recibir):</span>
+          <b id="bSubFlete">$0</b>
+        </div>
+        <div class="d-flex justify-content-between border-top mt-1 pt-1">
+          <span class="fw-bold">Total pedido:</span>
+          <b id="bTotalPedido" class="text-primary">$0</b>
+        </div>
+      </div>
+
+      <!-- PAGO EN 1 O 2 CUENTAS -->
+      <div class="border rounded-3 p-2 mb-2 bg-light">
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="bPagarFleteAhora" onchange="renderBorradorItems()">
+          <label class="form-check-label small" for="bPagarFleteAhora">
+            Incluir flete en el pago de ahora
+          </label>
+        </div>
+        <div class="row g-1 mb-1">
+          <div class="col-7">
+            <select id="bCuenta1" class="form-select form-select-sm">
+              <option value="">Cuenta 1...</option>
+              <option value="Nequi">Nequi</option>
+              <option value="Bancolombia">Bancolombia</option>
+              <option value="Daviplata">Daviplata</option>
+              <option value="Efectivo">Efectivo</option>
+            </select>
+          </div>
+          <div class="col-5">
+            <input type="number" id="bMontoCuenta1" class="form-control form-control-sm" placeholder="Monto 1" oninput="actualizarDiferenciaPagoBorrador()">
+          </div>
+        </div>
+        <div class="row g-1">
+          <div class="col-7">
+            <select id="bCuenta2" class="form-select form-select-sm">
+              <option value="">Cuenta 2 (opcional)...</option>
+              <option value="Nequi">Nequi</option>
+              <option value="Bancolombia">Bancolombia</option>
+              <option value="Daviplata">Daviplata</option>
+              <option value="Efectivo">Efectivo</option>
+            </select>
+          </div>
+          <div class="col-5">
+            <input type="number" id="bMontoCuenta2" class="form-control form-control-sm" placeholder="Monto 2" oninput="actualizarDiferenciaPagoBorrador()">
+          </div>
+        </div>
+        <div class="small text-muted mt-1" id="bInfoPagoAhora">A descontar ahora: <b>$0</b></div>
+        <div class="small mt-1" id="bDiffPago"></div>
+      </div>
     </div>
     <div class="modal-footer border-0 d-flex justify-content-between">
       <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="borrarBorradorActual()">Eliminar</button>
@@ -593,6 +649,7 @@
       </div>
     </div>
   </div></div></div>
+
 
   <!-- MODAL EDITAR / VENDER FILA -->
   <div class="modal fade" id="modalEditar" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
@@ -1246,33 +1303,104 @@
           </div>
         </div>`;
       }).join('');
+    actualizarDiferenciaPagoBorrador();
+
     }
 
 
 
-        function verVistaProveedor() {
-      const rows = currentBorradorItems
-        .filter(it => (it.referencia || '').trim())
-        .map(it => `
-          <tr>
-            <td class="text-center fw-bold" style="width:12%;">${it.cantidad || 1}</td>
-            <td style="white-space:nowrap;">${it.referencia}</td>
-            <td class="text-muted" style="white-space:nowrap;">${it.marca || '-'}</td>
-          </tr>`).join('');
+            function verVistaProveedor() {
+      const items = currentBorradorItems.filter(it => (it.referencia || '').trim());
+      if (!items.length) {
+        alert('Agrega al menos un producto con referencia.');
+        return;
+      }
+
+      const rows = items.map(it => `
+        <tr>
+          <td class="text-center fw-bold" style="width:12%;">${it.cantidad || 1}</td>
+          <td style="white-space:nowrap;">${it.referencia}</td>
+          <td class="text-muted" style="white-space:nowrap;">${it.marca || '-'}</td>
+        </tr>`).join('');
 
       document.getElementById('vistaProveedorBody').innerHTML = `
-        <table class="table table-sm mb-0" style="font-size:0.72rem;">
-          <thead>
-            <tr>
-              <th class="text-center">Cant.</th>
-              <th>Referencia</th>
-              <th>Marca</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>`;
-      new bootstrap.Modal('#modalVistaProveedor').show();
+        <div class="table-responsive">
+          <table class="table table-sm mb-0" style="font-size:0.70rem;">
+            <thead>
+              <tr>
+                <th class="text-center">Cant.</th>
+                <th>Referencia</th>
+                <th>Marca</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+
+      const modalEl = document.getElementById('modalVistaProveedor');
+      if (modalEl) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      }
     }
+
+    function obtenerTotalesBorrador() {
+      const flete = Number(document.getElementById('bFlete')?.value) || 0;
+      const subProductos = currentBorradorItems.reduce(
+        (acc, it) => acc + ((Number(it.costoUnit) || 0) * (Number(it.cantidad) || 1)),
+        0
+      );
+      const totalPedido = subProductos + flete;
+      const pagarFleteAhora = Boolean(document.getElementById('bPagarFleteAhora')?.checked);
+      const aDescontarAhora = pagarFleteAhora ? totalPedido : subProductos;
+      return { flete, subProductos, totalPedido, pagarFleteAhora, aDescontarAhora };
+    }
+
+    function actualizarDiferenciaPagoBorrador() {
+      const { flete, subProductos, totalPedido, pagarFleteAhora, aDescontarAhora } = obtenerTotalesBorrador();
+      const m1 = Number(document.getElementById('bMontoCuenta1')?.value) || 0;
+      const m2 = Number(document.getElementById('bMontoCuenta2')?.value) || 0;
+      const sumaCuentas = m1 + m2;
+
+      if (document.getElementById('bSubProductos')) {
+        document.getElementById('bSubProductos').textContent = money(subProductos);
+        document.getElementById('bSubFlete').textContent = money(flete);
+        document.getElementById('bTotalPedido').textContent = money(totalPedido);
+      }
+      if (document.getElementById('bInfoPagoAhora')) {
+        document.getElementById('bInfoPagoAhora').innerHTML =
+          `A descontar ahora: <b>${money(aDescontarAhora)}</b>` +
+          (!pagarFleteAhora && flete > 0 ? ` · Flete pendiente al recibir: <b>${money(flete)}</b>` : '');
+      }
+      const diffEl = document.getElementById('bDiffPago');
+      if (diffEl) {
+        const diff = aDescontarAhora - sumaCuentas;
+        if (sumaCuentas === 0) {
+          diffEl.className = 'small text-muted mt-1';
+          diffEl.textContent = 'Ingresa el monto en Cuenta 1 (y Cuenta 2 si divides el pago).';
+        } else if (Math.abs(diff) < 1) {
+          diffEl.className = 'small text-success fw-semibold mt-1';
+          diffEl.textContent = 'Pago completo y cuadrado.';
+        } else if (diff > 0) {
+          diffEl.className = 'small text-warning fw-semibold mt-1';
+          diffEl.textContent = `Falta por asignar: ${money(diff)}`;
+        } else {
+          diffEl.className = 'small text-danger fw-semibold mt-1';
+          diffEl.textContent = `Te pasaste por: ${money(Math.abs(diff))}`;
+        }
+      }
+    }
+
+    function obtenerPagosBorrador() {
+      const pagos = [];
+      const c1 = (document.getElementById('bCuenta1')?.value || '').trim();
+      const m1 = Number(document.getElementById('bMontoCuenta1')?.value) || 0;
+      const c2 = (document.getElementById('bCuenta2')?.value || '').trim();
+      const m2 = Number(document.getElementById('bMontoCuenta2')?.value) || 0;
+      if (c1 && m1 > 0) pagos.push({ cuenta: c1, monto: m1 });
+      if (c2 && m2 > 0) pagos.push({ cuenta: c2, monto: m2 });
+      return pagos;
+    }
+
 
 
     function guardarBorradorActual(cb) {
@@ -1380,5 +1508,18 @@
 
     window.addEventListener('DOMContentLoaded', () => cargarDatos(false));
   </script>
+  <!-- MODAL VISTA PROVEEDOR -->
+<div class="modal fade" id="modalVistaProveedor" tabindex="-1" style="z-index: 1065;">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4">
+      <div class="modal-header py-2 px-3">
+        <h6 class="modal-title fw-bold mb-0">Vista Proveedor</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-2" id="vistaProveedorBody"></div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
