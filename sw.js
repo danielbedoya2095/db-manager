@@ -1,4 +1,4 @@
-const CACHE_NAME = 'db-manager-pwa-v5';
+const CACHE_NAME = 'db-manager-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
