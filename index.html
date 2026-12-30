@@ -1176,7 +1176,7 @@
       new bootstrap.Modal('#modalBorrador').show();
     }
 
-    function agregarItemBorrador() {
+        function agregarItemBorrador() {
       currentBorradorItems.push({ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: '', ventaUnit: '' });
       renderBorradorItems();
     }
@@ -1191,8 +1191,9 @@
           currentBorradorItems[i].marca = encontrado.marca;
         }
       }
-      ();
+      renderBorradorItems();
     }
+
 
         function renderBorradorItems() {
       const flete = Number(document.getElementById('bFlete').value) || 0;
