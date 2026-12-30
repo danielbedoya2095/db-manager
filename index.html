@@ -836,14 +836,14 @@
       }).catch(onFail);
     }
 
-    function cargarDatos(forceLoader) {
+        function cargarDatos(forceLoader) {
       if (!getApiUrl()) {
         document.getElementById('setupScreen').style.display = 'flex';
         return;
       }
 
-      let hasCache = false;
-      if (!forceLoader && !DATA) {
+      let hasCache = Boolean(DATA);
+      if (!DATA) {
         try {
           const cached = localStorage.getItem(CACHE_KEY);
           if (cached) {
@@ -856,7 +856,8 @@
         } catch (e) {}
       }
 
-      if (!hasCache) showLoad(true);
+      // Solo bloquea la pantalla con el círculo si NO hay absolutamente nada que mostrar
+      if (!hasCache && !forceLoader) showLoad(true);
       document.getElementById('estadoSync').textContent = hasCache ? 'VENTAS · Actualizando...' : 'VENTAS · Sincronizando';
       document.getElementById('dotSync').style.background = '#f59e0b';
 
