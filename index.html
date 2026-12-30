@@ -505,9 +505,16 @@
         </div>
 
         <div class="d-flex gap-2 mb-2">
-          <input type="text" id="anBuscar" class="form-control form-control-sm" placeholder="Buscar en este ranking..." oninput="renderAnalisis()">
-          <select id="anOrden" class="form-select form-select-sm" style="max-width:140px;" onchange="renderAnalisis()"></select>
+          <select id="anCat" class="form-select form-select-sm" style="max-width:130px;" onchange="renderAnalisis()">
+            <option value="">Todas cat.</option>
+            <option value="Perfumes" selected>Perfumes</option>
+            <option value="Zapatillas">Zapatillas</option>
+            <option value="Ropa">Ropa</option>
+            <option value="Accesorios">Accesorios</option>
+          </select>
+          <select id="anOrden" class="form-select form-select-sm" onchange="renderAnalisis()"></select>
         </div>
+        <input type="text" id="anBuscar" class="form-control form-control-sm mb-2" placeholder="Buscar en este ranking..." oninput="renderAnalisis()">
 
         <div id="anResultados"></div>
       </div>
@@ -1649,6 +1656,7 @@
 
       const q = norm(document.getElementById('anBuscar')?.value);
       const orden = selOrden?.value || 'cant_desc';
+      const catFiltro = norm(document.getElementById('anCat')?.value);
 
       const esNoVenta = v => {
         const cat = (v.categoria || '').toLowerCase();
@@ -1657,12 +1665,17 @@
       };
 
       const ventasReales = DATA.ventas.filter(v =>
-        !esNoVenta(v) && v.estado !== 'STOCK' && v.estado !== 'EN CAMINO' && pasaFiltroPeriodo(v.fecha || v.fechaPedido)
+        !esNoVenta(v) &&
+        v.estado !== 'STOCK' &&
+        v.estado !== 'EN CAMINO' &&
+        (!catFiltro || norm(v.categoria).includes(catFiltro)) &&
+        pasaFiltroPeriodo(v.fecha || v.fechaPedido)
       );
 
       const stockRef = {};
       const stockMarca = {};
       DATA.ventas.forEach(v => {
+        if (catFiltro && !norm(v.categoria).includes(catFiltro)) return;
         if (v.estado !== 'STOCK' && v.estado !== 'EN CAMINO') return;
         if ((v.cliente || '').toUpperCase() !== 'STOCK' && v.estado !== 'STOCK') return;
         const rk = norm(v.referencia);
