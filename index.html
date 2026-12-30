@@ -1601,16 +1601,46 @@
       window.addEventListener('DOMContentLoaded', () => cargarDatos(false));
 
     function llenarSelectCuentas(selectId) {
-      // ...
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const cuentas = (DATA.config && DATA.config.cuentas)
+        ? DATA.config.cuentas.filter(c => c.activo !== false).map(c => c.nombre)
+        : ['Efectivo', 'Nequi'];
+      sel.innerHTML = cuentas.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
     function abrirModalTraslado() {
-      // ...
+      const modalEl = document.getElementById('modalTraslado');
+      if (!modalEl) return alert('No se encontró el modal #modalTraslado en index.html');
+      llenarSelectCuentas('trOrigen');
+      llenarSelectCuentas('trDestino');
+      const selDest = document.getElementById('trDestino');
+      if (selDest && selDest.options.length > 1) selDest.selectedIndex = 1;
+      document.getElementById('trMonto').value = '';
+      document.getElementById('trFecha').value = hoyYMD();
+      document.getElementById('trNota').value = '';
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
 
     function guardarTraslado() {
-      // ...
+      const origen = document.getElementById('trOrigen').value;
+      const destino = document.getElementById('trDestino').value;
+      const monto = Number(document.getElementById('trMonto').value) || 0;
+      const fecha = document.getElementById('trFecha').value || hoyYMD();
+      const nota = document.getElementById('trNota').value.trim();
+
+      if (!origen || !destino || origen === destino) return alert('Selecciona dos cuentas diferentes');
+      if (monto <= 0) return alert('Ingresa un monto válido');
+
+      showLoad(true);
+      apiCall('trasladarEntreCuentas', { origen, destino, monto, fecha, nota }).then(() => {
+        showLoad(false);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTraslado')).hide();
+        alert(`Traslado de ${money(monto)}: ${origen} → ${destino}`);
+        cargarDatos(false);
+      }).catch(onFail);
     }
+
 
   </script>
   <!-- MODAL VISTA PROVEEDOR -->
