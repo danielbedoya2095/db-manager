@@ -1561,8 +1561,13 @@
 
     function marcarEntregado(rowNum) {
       showLoad(true);
-      apiCall('actualizarFila', { rowNum, estado: 'ENTREGADO' }).then(() => cargarDatos(false)).catch(onFail);
+      apiCall('actualizarFila', {
+        rowNum,
+        estado: 'ENTREGADO',
+        fecha: hoyYMD()
+      }).then(() => cargarDatos(false)).catch(onFail);
     }
+
 
     // EDITAR FILA
     function abrirEditar(rowNum, forceEstado) {
