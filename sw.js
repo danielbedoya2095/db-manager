@@ -1,9 +1,9 @@
-const CACHE_NAME = 'db-manager-pwa-v4';
+const CACHE_NAME = 'db-manager-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.png.jpeg',
+  './icon.png',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
   'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'
