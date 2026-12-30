@@ -576,7 +576,7 @@
       <input type="hidden" id="bId">
       <div class="row g-2 mb-2">
         <div class="col-6"><label class="kpi-label">Nombre borrador</label><input type="text" id="bNombre" class="form-control form-control-sm"></div>
-        <div class="col-3"><label class="kpi-label">Flete total</label><input type="number" id="bFlete" class="form-control form-control-sm" value="0" oninput="renderBorradorItems()"></div>
+        <div class="col-3"><label class="kpi-label">Flete total</label><input type="number" id="bFlete" class="form-control form-control-sm" value="0" oninput="()"></div>
         <div class="col-3"><label class="kpi-label">Fecha pedido</label><input type="date" id="bFecha" class="form-control form-control-sm"></div>
       </div>
       <div class="d-flex gap-2 mb-2">
@@ -1172,13 +1172,13 @@
         document.getElementById('bFecha').value = b.fecha || hoyYMD();
         currentBorradorItems = JSON.parse(JSON.stringify(b.items));
       }
-      renderBorradorItems();
+      ();
       new bootstrap.Modal('#modalBorrador').show();
     }
 
     function agregarItemBorrador() {
       currentBorradorItems.push({ categoria: 'Perfumes', referencia: '', marca: '', cliente: 'STOCK', cantidad: 1, costoUnit: '', ventaUnit: '' });
-      renderBorradorItems();
+      ();
     }
 
         function alCambiarRefBorrador(i, val) {
@@ -1190,10 +1190,10 @@
           currentBorradorItems[i].marca = encontrado.marca;
         }
       }
-      renderBorradorItems();
+      ();
     }
 
-    function renderBorradorItems() {
+        function renderBorradorItems() {
       const flete = Number(document.getElementById('bFlete').value) || 0;
       const totUnd = currentBorradorItems.reduce((a, it) => a + (Number(it.cantidad) || 1), 0);
       const fleteU = totUnd > 0 ? flete / totUnd : 0;
@@ -1207,19 +1207,44 @@
         return `
         <div class="border rounded-3 p-2 mb-2 bg-light">
           <div class="row g-1">
-            <div class="col-5"><input list="dlProductos" class="form-control form-control-sm" placeholder="Referencia" value="${it.referencia}" onchange="alCambiarRefBorrador(${i}, this.value)"></div>
-            <div class="col-4"><input list="dlMarcas" class="form-control form-control-sm" placeholder="Marca" value="${it.marca || ''}" onchange="currentBorradorItems[${i}].marca=this.value"></div>
-            <div class="col-3"><select class="form-select form-select-sm" onchange="currentBorradorItems[${i}].categoria=this.value"><option ${it.categoria==='Perfumes'?'selected':''}>Perfumes</option><option ${it.categoria==='Zapatillas'?'selected':''}>Zapatillas</option><option ${it.categoria==='Ropa'?'selected':''}>Ropa</option><option ${it.categoria==='Accesorios'?'selected':''}>Accesorios</option></select></div>
-            <div class="col-4"><input list="dlClientes" class="form-control form-control-sm" placeholder="Cliente o STOCK" value="${it.cliente}" onchange="currentBorradorItems[${i}].cliente=this.value"></div>
-            <div class="col-2"><input type="number" class="form-control form-control-sm" placeholder="Cant" value="${it.cantidad}" onchange="currentBorradorItems[${i}].cantidad=this.value;renderBorradorItems()"></div>
-            <div class="col-3"><input type="number" class="form-control form-control-sm" placeholder="Costo U." value="${valCosto}" onfocus="this.select()" onchange="currentBorradorItems[${i}].costoUnit=this.value;renderBorradorItems()"></div>
-            <div class="col-2"><input type="number" class="form-control form-control-sm" placeholder="Venta U." value="${valVenta}" onfocus="this.select()" onchange="currentBorradorItems[${i}].ventaUnit=this.value;renderBorradorItems()"></div>
-            <div class="col-1 d-flex align-items-center"><button class="btn btn-sm btn-link text-danger p-0" onclick="currentBorradorItems.splice(${i},1);renderBorradorItems()"><i class="bi bi-trash"></i></button></div>
+            <!-- Fila 1: Referencia completa -->
+            <div class="col-12">
+              <input list="dlProductos" class="form-control form-control-sm" placeholder="Referencia" value="${it.referencia}" onchange="alCambiarRefBorrador(${i}, this.value)">
+            </div>
+            <!-- Fila 2: Marca y Categoría -->
+            <div class="col-7">
+              <input list="dlMarcas" class="form-control form-control-sm" placeholder="Marca" value="${it.marca || ''}" onchange="currentBorradorItems[${i}].marca=this.value">
+            </div>
+            <div class="col-5">
+              <select class="form-select form-select-sm" onchange="currentBorradorItems[${i}].categoria=this.value">
+                <option ${it.categoria==='Perfumes'?'selected':''}>Perfumes</option>
+                <option ${it.categoria==='Zapatillas'?'selected':''}>Zapatillas</option>
+                <option ${it.categoria==='Ropa'?'selected':''}>Ropa</option>
+                <option ${it.categoria==='Accesorios'?'selected':''}>Accesorios</option>
+              </select>
+            </div>
+            <!-- Fila 3: Cliente, Cantidad, Costo y Venta -->
+            <div class="col-4">
+              <input list="dlClientes" class="form-control form-control-sm" placeholder="Cliente/STOCK" value="${it.cliente}" onchange="currentBorradorItems[${i}].cliente=this.value">
+            </div>
+            <div class="col-2">
+              <input type="number" class="form-control form-control-sm px-1 text-center" placeholder="Cant" value="${it.cantidad}" onchange="currentBorradorItems[${i}].cantidad=this.value;renderBorradorItems()">
+            </div>
+            <div class="col-3">
+              <input type="number" class="form-control form-control-sm px-1 text-center" placeholder="Costo" value="${valCosto}" onfocus="this.select()" onchange="currentBorradorItems[${i}].costoUnit=this.value;renderBorradorItems()">
+            </div>
+            <div class="col-3">
+              <input type="number" class="form-control form-control-sm px-1 text-center" placeholder="Venta" value="${valVenta}" onfocus="this.select()" onchange="currentBorradorItems[${i}].ventaUnit=this.value;renderBorradorItems()">
+            </div>
           </div>
-          <div class="small text-muted mt-1">Costo c/flete: <b>${money(cF)}</b> · Utilidad: <b>${pct}%</b></div>
+          <div class="d-flex justify-content-between align-items-center small text-muted mt-1 px-1">
+            <span>Costo c/flete: <b>${money(cF)}</b> · Utilidad: <b>${pct}%</b></span>
+            <button class="btn btn-sm btn-link text-danger p-0" onclick="currentBorradorItems.splice(${i},1);renderBorradorItems()"><i class="bi bi-trash"></i></button>
+          </div>
         </div>`;
       }).join('');
     }
+
 
 
     function verVistaProveedor() {
