@@ -479,8 +479,14 @@
           </div>
         </div>
         <div id="cajasCuentasGrid" class="row g-2"></div>
+        <div class="text-end mt-2">
+          <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="abrirModalTraslado()">
+            <i class="bi bi-arrow-left-right"></i> Traslado entre cuentas
+          </button>
+        </div>
       </div>
     </div>
+
 
     <!-- 3. STOCK Y POR ENTREGAR -->
     <div id="sec-stock" class="section">
@@ -564,10 +570,61 @@
       <input type="number" id="gMonto" class="form-control form-control-sm mb-2" placeholder="Valor">
       <select id="gPago" class="form-select form-select-sm mb-2"></select>
       <input type="date" id="gFecha" class="form-control form-control-sm mb-2">
-      <input type="text" id="gDesc" class="form-control form-control-sm" placeholder="Observación">
+      <input type="text" id="gDesc" class="form-control form-control-sm mb-2" placeholder="Observación">
+      <div class="form-check form-switch mt-1">
+        <input class="form-check-input" type="checkbox" id="gastoEsFletePedido">
+        <label class="form-check-label small" for="gastoEsFletePedido">
+          Es flete de pedido (solo descuenta de caja, no duplica gasto)
+        </label>
+      </div>
     </div>
     <div class="modal-footer border-0 pt-0"><button class="btn btn-danger w-100 rounded-pill fw-bold" onclick="guardarGasto()">Descontar de caja</button></div>
   </div></div></div>
+
+  <!-- MODAL GASTO -->
+  <div class="modal fade" id="modalGasto" tabindex="-1">
+    ...
+    <div class="modal-footer border-0 pt-0"><button class="btn btn-danger w-100 rounded-pill fw-bold" onclick="guardarGasto()">Descontar de caja</button></div>
+  </div></div></div>
+
+<!-- Modal Traslado entre Cuentas -->
+<div class="modal fade" id="modalTraslado" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title fw-bold"><i class="bi bi-arrow-left-right"></i> Traslado entre cuentas</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Sale de (Origen)</label>
+          <select id="trOrigen" class="form-select form-select-sm"></select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Entra a (Destino)</label>
+          <select id="trDestino" class="form-select form-select-sm"></select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Monto</label>
+          <input type="number" id="trMonto" class="form-control form-control-sm" placeholder="Ej: 100000">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Fecha</label>
+          <input type="date" id="trFecha" class="form-control form-control-sm">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Nota (opcional)</label>
+          <input type="text" id="trNota" class="form-control form-control-sm" placeholder="Ej: Paso efectivo a Nequi">
+        </div>
+      </div>
+      <div class="modal-footer py-2">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm btn-primary fw-bold" onclick="guardarTraslado()">Realizar traslado</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
   <!-- MODAL BORRADOR PEDIDO -->
   <div class="modal fade" id="modalBorrador" tabindex="-1"><div class="modal-dialog modal-fullscreen-sm-down modal-lg"><div class="modal-content">
@@ -1208,19 +1265,22 @@
       document.getElementById('gFecha').value = hoyYMD();
       new bootstrap.Modal('#modalGasto').show();
     }
-    function guardarGasto() {
+        function guardarGasto() {
       showLoad(true);
       apiCall('registrarGasto', {
         concepto: document.getElementById('gConcepto').value,
         monto: document.getElementById('gMonto').value,
         pago: document.getElementById('gPago').value,
         fecha: document.getElementById('gFecha').value,
-        descripcion: document.getElementById('gDesc').value
+        descripcion: document.getElementById('gDesc').value,
+        esFletePedido: document.getElementById('gastoEsFletePedido').checked
       }).then(() => {
+        document.getElementById('gastoEsFletePedido').checked = false;
         bootstrap.Modal.getInstance(document.getElementById('modalGasto')).hide();
         cargarDatos(true);
       }).catch(onFail);
     }
+
 
     // BORRADORES
             function abrirBorrador(idx) {
@@ -1537,6 +1597,20 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => cargarDatos(false));
+      window.addEventListener('DOMContentLoaded', () => cargarDatos(false));
+
+    function llenarSelectCuentas(selectId) {
+      // ...
+    }
+
+    function abrirModalTraslado() {
+      // ...
+    }
+
+    function guardarTraslado() {
+      // ...
+    }
+
   </script>
   <!-- MODAL VISTA PROVEEDOR -->
 <div class="modal fade" id="modalVistaProveedor" tabindex="-1" style="z-index: 1065;">
